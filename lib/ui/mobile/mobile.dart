@@ -29,6 +29,7 @@ import 'package:proxypin/network/bin/listener.dart';
 import 'package:proxypin/network/bin/server.dart';
 import 'package:proxypin/network/channel/channel.dart';
 import 'package:proxypin/network/channel/channel_context.dart';
+import 'package:proxypin/network/components/crazy_alpaca_rid_grabber.dart';
 import 'package:proxypin/network/http/http.dart';
 import 'package:proxypin/network/http/websocket.dart';
 import 'package:proxypin/network/http/http_client.dart';
@@ -95,6 +96,7 @@ class MobileHomeState extends State<MobileHomePage> implements EventListener, Li
   Route<void>? _pictureInPictureRoute;
 
   late ProxyServer proxyServer;
+  late CrazyAlpacaRidGrabber ridGrabber;
 
   AppLocalizations get localizations => AppLocalizations.of(context)!;
 
@@ -129,6 +131,8 @@ class MobileHomeState extends State<MobileHomePage> implements EventListener, Li
 
     AppLifecycleBinding.instance.addListener(this);
     proxyServer = ProxyServer(widget.configuration);
+    ridGrabber = CrazyAlpacaRidGrabber(widget.appConfiguration);
+    if (Platform.isAndroid) proxyServer.addListener(ridGrabber);
     proxyServer.addListener(this);
     proxyServer.start();
     // 启动历史记录任务（单例；原由 ConfigPage 触发，配置页移除后在这里保证初始化）
@@ -179,6 +183,8 @@ class MobileHomeState extends State<MobileHomePage> implements EventListener, Li
   @override
   void dispose() {
     AppLifecycleBinding.instance.removeListener(this);
+    if (Platform.isAndroid) proxyServer.removeListener(ridGrabber);
+    ridGrabber.dispose();
     _remoteHistorySubscription?.cancel();
     super.dispose();
   }
@@ -227,7 +233,8 @@ class MobileHomeState extends State<MobileHomePage> implements EventListener, Li
       NavigatorPage(navigatorKey: configNavigatorKey, child: ConfigPage(proxyServer: proxyServer)),
       NavigatorPage(
           navigatorKey: settingNavigatorKey,
-          child: SettingPage(proxyServer: proxyServer, appConfiguration: widget.appConfiguration)),
+          child: SettingPage(
+              proxyServer: proxyServer, appConfiguration: widget.appConfiguration, ridGrabber: ridGrabber)),
     ];
 
     if (!widget.appConfiguration.bottomNavigation) _selectIndex.value = 0;

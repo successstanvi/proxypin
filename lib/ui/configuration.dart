@@ -124,6 +124,12 @@ class AppConfiguration {
   /// 移动端访问 token；关闭鉴权时保留，重新开启后可复用。
   String? mcpToken;
 
+  /// Crazy Alpaca RID detection is opt-in and host-filtered.
+  bool ridAutoDetect = false;
+  bool ridAutoCopy = false;
+  String ridHostFilter = '';
+  List<Map<String, Object?>> ridHistory = [];
+
   /// 移动端监听地址，仅支持 127.0.0.1 和 0.0.0.0；桌面端忽略此配置。
   String mcpBindAddress = McpListenOptions.anyAddress;
 
@@ -274,6 +280,18 @@ class AppConfiguration {
       mcpBindAddress = McpListenOptions.normalizeAddress(config['mcpBindAddress']);
       var port = config['mcpPort'];
       mcpPort = port is int && port > 0 && port <= 65535 ? port : null;
+      ridAutoDetect = config['ridAutoDetect'] == true;
+      ridAutoCopy = config['ridAutoCopy'] == true;
+      ridHostFilter = config['ridHostFilter'] is String ? config['ridHostFilter'] as String : '';
+      var history = config['ridHistory'];
+      if (history is List) {
+        ridHistory = history
+            .whereType<Map>()
+            .map((item) => Map<String, Object?>.from(item))
+            .where((item) => item['rid'] is String && item['time'] is int && item['host'] is String)
+            .take(50)
+            .toList();
+      }
       var pins = config['toolbarPins'];
       if (pins is List) {
         toolbarPins.value = pins.map((e) => e.toString()).toList();
@@ -333,6 +351,10 @@ class AppConfiguration {
       if (mcpToken != null) 'mcpToken': mcpToken,
       'mcpBindAddress': mcpBindAddress,
       if (mcpPort != null) 'mcpPort': mcpPort,
+      'ridAutoDetect': ridAutoDetect,
+      'ridAutoCopy': ridAutoCopy,
+      'ridHostFilter': ridHostFilter,
+      'ridHistory': ridHistory,
     };
   }
 }

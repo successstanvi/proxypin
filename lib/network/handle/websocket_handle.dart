@@ -39,8 +39,8 @@ class WebSocketChannelHandler extends ChannelHandler<Uint8List> {
 
       message.messages.add(frame);
       channelContext.listener?.onMessage(channel, message, frame);
-      logger.d(
-          "[${channelContext.clientChannel?.id}] websocket channelRead ${frame.payloadLength} ${frame.fin} ${frame.payloadDataAsString}");
+      logger.d("[${channelContext.clientChannel?.id}] websocket frame ${frame.opcode} "
+          "${frame.payloadLength} ${frame.fin} fromClient:${frame.isFromClient}");
 
       chunk = _empty;
     }

@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:proxypin/l10n/app_localizations.dart';
 import 'package:proxypin/mcp/mcp_service.dart';
 import 'package:proxypin/network/bin/server.dart';
+import 'package:proxypin/network/components/crazy_alpaca_rid_grabber.dart';
 import 'package:proxypin/network/components/manager/environment_manager.dart';
 import 'package:proxypin/network/components/manager/hosts_manager.dart';
 import 'package:proxypin/network/components/manager/request_block_manager.dart';
@@ -48,6 +49,7 @@ import 'package:proxypin/ui/mobile/setting/proxy_ignore_domain.dart';
 import 'package:proxypin/ui/mobile/setting/request_block.dart';
 import 'package:proxypin/ui/mobile/setting/request_breakpoint.dart';
 import 'package:proxypin/ui/mobile/setting/request_crypto.dart';
+import 'package:proxypin/ui/mobile/setting/crazy_alpaca_rid_grabber.dart';
 import 'package:proxypin/ui/mobile/setting/request_map.dart';
 import 'package:proxypin/ui/mobile/setting/request_rewrite.dart';
 import 'package:proxypin/ui/mobile/setting/script.dart';
@@ -317,8 +319,10 @@ class _ConfigPageState extends State<ConfigPage> {
 class SettingPage extends StatefulWidget {
   final ProxyServer proxyServer;
   final AppConfiguration appConfiguration;
+  final CrazyAlpacaRidGrabber ridGrabber;
 
-  const SettingPage({super.key, required this.proxyServer, required this.appConfiguration});
+  const SettingPage(
+      {super.key, required this.proxyServer, required this.appConfiguration, required this.ridGrabber});
 
   @override
   State<SettingPage> createState() => _SettingPageState();
@@ -455,6 +459,17 @@ class _SettingPageState extends State<SettingPage> {
             }, iconColor: AppColors.proxyIgnoreDomain),
           ]),
           const SizedBox(height: 12),
+          if (Platform.isAndroid) ...[
+            menuCard(context, [
+              menuTile(context, 'zap', 'Crazy Alpaca RID Grabber', () async {
+                navigator(
+                    context,
+                    CrazyAlpacaRidGrabberSetting(
+                        proxyServer: proxyServer, grabber: widget.ridGrabber));
+              }, iconColor: AppColors.filter),
+            ]),
+            const SizedBox(height: 12),
+          ],
           menuCard(context, [
             menuTile(context, 'mcp', localizations.mcpService, () async {
               await navigator(context, MobileMcpSetting(proxyServer: proxyServer));
